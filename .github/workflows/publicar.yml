@@ -132,6 +132,29 @@ jobs:
             exit 1
           fi
 
+      # Provisorio: las cachés guardadas hasta el 18 de diciembre de 2026 están
+      # en gzip. Se recuperan antes de instalar zstd, para no renderizar todo de
+      # nuevo. Estos dos pasos se borran cuando el sitio se haya publicado una vez.
+      - name: Rescatar placas en gzip
+        if: needs.revisar.outputs.clave == '' && !inputs.todo
+        uses: actions/cache/restore@v6
+        with:
+          path: _placas
+          key: placas-rescate
+          restore-keys: placas-
+      - name: Rescatar frames en gzip
+        if: needs.revisar.outputs.clave == ''
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/kicad-visor
+          key: kicad-visor-talagante-rescate
+          restore-keys: kicad-visor-talagante-
+
+      # La imagen de KiCad no trae zstd. Sin él, las cachés se guardan en gzip y
+      # los otros trabajos, que sí lo tienen, no las encuentran.
+      - name: Instalar zstd
+        run: apt-get install -y --no-install-recommends zstd
+
       - name: Recuperar placas exportadas
         if: needs.revisar.outputs.clave != ''
         uses: actions/cache/restore@v6
