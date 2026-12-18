@@ -1,53 +1,103 @@
-# Publica el sitio de popusintesintesis en GitHub Pages: la portada (index.html) con
-# las líneas de la tesis y, en placas/, las páginas de cada placa hechas con kicad-visor (esquemático,
-# capas, renders 3D y videos turntable).
+# Publica el sitio de popusintesintesis en GitHub Pages: la portada (index.html)
+# con las líneas de la tesis y, en placas/, las páginas de cada placa hechas con
+# kicad-visor (esquemático, capas, renders 3D y videos turntable).
 #
 # Una vez por repositorio: Settings > Pages > Build and deployment > Source:
 # "GitHub Actions".
 #
-# Las placas son submódulos en placas/. Antes de exportar, el workflow los
-# lleva al último commit de su rama principal, así que el sitio se actualiza
-# solo: al hacer push aquí, cada lunes, o a mano desde la pestaña Actions.
+# Son cuatro trabajos, para no rehacer lo que ya está hecho:
+#   revisar   lleva las placas (submódulos) a su último commit y mira cuáles
+#             cambiaron desde la última exportación, guardada en caché.
+#   exportar  solo si alguna cambió: abre KiCad y exporta esas placas.
+#   armar     junta la portada, el estilo y las placas.
+#   publicar  sube el resultado.
+# Un cambio en la portada o en el estilo no pasa por exportar.
 
 name: publicar
 
 on:
   push:
     branches: [main]
+  # Dos veces por semana, para recoger cambios en las placas. GitHub borra las
+  # cachés que nadie usa en 7 días: una sola vez por semana queda muy justo.
   schedule:
-    - cron: "0 9 * * 1"
+    - cron: "0 9 * * 1,4"
   workflow_dispatch:
+    inputs:
+      todo:
+        description: Volver a exportar todas las placas
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# No cancela la ejecución en curso, para no perder renders a medias: la
+# siguiente espera y aprovecha lo que esta dejó en caché.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  KICAD_VISOR: git+https://github.com/piruetasxyz/kicad-visor@v0.0.3
+  # Qué exportar. Los videos (turntable) son lo más lento: decenas de minutos
+  # por placa la primera vez.
+  SOLO: schematic,pcb,render,turntable
 
 jobs:
-  build:
+  revisar:
+    runs-on: ubuntu-latest
+    outputs:
+      pendientes: ${{ steps.revisar.outputs.pendientes }}
+      clave: ${{ steps.placas.outputs.cache-matched-key }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Actualizar placas al último commit
+        run: git submodule update --remote
+
+      - name: Recuperar placas exportadas
+        id: placas
+        if: ${{ !inputs.todo }}
+        uses: actions/cache/restore@v6
+        with:
+          path: _placas
+          key: placas-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: placas-
+
+      - name: Revisar qué placas cambiaron
+        id: revisar
+        run: |
+          python3 -m venv /tmp/kicad-visor
+          /tmp/kicad-visor/bin/pip install -q "$KICAD_VISOR"
+          /tmp/kicad-visor/bin/python exportar.py --revisar --solo "$SOLO"
+
+  exportar:
+    needs: revisar
+    if: needs.revisar.outputs.pendientes != ''
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    outputs:
+      clave: ${{ steps.clave.outputs.clave }}
     # KiCad 10 con sus modelos 3D: kicad-cli no abre archivos de un KiCad
     # más nuevo que el suyo.
     container:
       image: kicad/kicad:10.0-full
       options: --user root
-    env:
-      # Qué exportar. Los videos (turntable) son lo más lento: la primera vez
-      # toman decenas de minutos por placa; después solo se vuelven a
-      # renderizar las placas que cambian.
-      ONLY: schematic,pcb,render,turntable
     steps:
+      # La clave viaja como salida, así "Re-run failed jobs" encuentra la misma.
+      - name: Elegir clave de la caché
+        id: clave
+        run: echo "clave=placas-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
       - name: Instalar kicad-visor
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ffmpeg librsvg2-bin python3-venv git xvfb xauth
           python3 -m venv /opt/kicad-visor
-          /opt/kicad-visor/bin/pip install git+https://github.com/piruetasxyz/kicad-visor@v0.0.3
+          /opt/kicad-visor/bin/pip install "$KICAD_VISOR"
 
       - uses: actions/checkout@v7
         with:
@@ -82,40 +132,76 @@ jobs:
             exit 1
           fi
 
-      # El prefijo "talagante" deja atrás los frames que se renderizaron
-      # antes de instalar la fuente, que tenían otra en su lugar.
+      - name: Recuperar placas exportadas
+        if: needs.revisar.outputs.clave != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: _placas
+          key: ${{ needs.revisar.outputs.clave }}
+
+      # Los frames de los videos, para que una placa cortada a medias siga
+      # desde donde quedó. El prefijo "talagante" deja atrás los que se
+      # renderizaron antes de instalar la fuente.
       - name: Recuperar frames ya renderizados
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/kicad-visor
-          key: kicad-visor-talagante-${{ hashFiles('placas/**/*.kicad_pcb', 'kicad-visor-config.py', '.github/workflows/*.yml') }}
+          key: kicad-visor-talagante-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: kicad-visor-talagante-
 
       # Una pantalla invisible, por si el render 3D de kicad-cli la pide.
-      - name: Exportar placas
-        run: xvfb-run -a /opt/kicad-visor/bin/kicad-visor export . --output _site/placas --only "$ONLY"
+      - name: Exportar las placas que cambiaron
+        run: xvfb-run -a /opt/kicad-visor/bin/python exportar.py --solo "$SOLO"
 
-      # Se guarda aunque la exportación falle o se acabe el tiempo, para que
-      # la siguiente ejecución siga desde los frames ya hechos.
+      # Las dos cachés se guardan aunque la exportación falle o se acabe el
+      # tiempo, para que la siguiente ejecución siga desde ahí.
+      - name: Guardar placas exportadas
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: _placas
+          key: ${{ steps.clave.outputs.clave }}
+
       - name: Guardar frames renderizados
         if: always()
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/kicad-visor
-          key: kicad-visor-talagante-${{ hashFiles('placas/**/*.kicad_pcb', 'kicad-visor-config.py', '.github/workflows/*.yml') }}-${{ github.run_id }}
+          key: kicad-visor-talagante-${{ github.run_id }}-${{ github.run_attempt }}
 
-      # Copia la portada y el estilo, y hace que las páginas de placas/ usen
-      # ese estilo y enlacen a la portada.
+  armar:
+    needs: [revisar, exportar]
+    # Corre aunque exportar se haya saltado, pero no si falló. Si el horario
+    # semanal no encuentra cambios, no hay nada que publicar.
+    if: >-
+      !cancelled() && needs.revisar.result == 'success' &&
+      (needs.exportar.result == 'success' ||
+      (needs.exportar.result == 'skipped' && github.event_name != 'schedule'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Recuperar placas exportadas
+        uses: actions/cache/restore@v6
+        with:
+          path: _placas
+          key: ${{ needs.exportar.outputs.clave || needs.revisar.outputs.clave }}
+          fail-on-cache-miss: true
+
       - name: Armar el sitio
-        run: python3 armar.py _site
+        run: python3 armar.py
 
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
-  deploy:
-    needs: build
+  publicar:
+    needs: armar
+    if: ${{ !cancelled() && needs.armar.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

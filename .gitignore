@@ -2,4 +2,5 @@
 .DS_Store
 
 # sitio armado localmente
+_placas/
 _site/
