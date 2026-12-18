@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>popusintesintesis</title>
+<meta name="description" content="popusintesintesis: tesis doctoral de Aarón Montoya-Moraga. Reúne popusintes, sintetizadores eurorack, y popucompus, placas de computación, de código abierto.">
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1b; --muted: #6b6b66; --card: #f3f2ee;
+  --line: #e2e0da; --accent: #ff9ecf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --fg: #ecebe6; --muted: #9a9993; --card: #222220;
+    --line: #333331;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1200px; margin: 0 auto; padding: 48px 16px 64px; }
+header h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1; margin: 0 0 16px; letter-spacing: -.02em; }
+header p { max-width: 640px; margin: 0; color: var(--muted); font-size: 1.125rem; }
+header nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; }
+h2 {
+  font-size: 1.1rem; text-transform: lowercase; letter-spacing: .04em;
+  color: var(--muted); border-top: 1px solid var(--line);
+  padding-top: 16px; margin: 56px 0 16px;
+}
+h2 + p, .linea + p { margin: -8px 0 20px; color: var(--muted); max-width: 640px; }
+.linea {
+  font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em;
+  color: var(--fg); margin: 72px 0 16px;
+}
+.linea + p { margin-top: 0; }
+h3 { font-size: 1rem; letter-spacing: .04em; color: var(--muted); margin: 32px 0 12px; }
+a { color: var(--fg); }
+.grid {
+  display: grid; gap: 16px; align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+}
+article {
+  display: flex; flex-direction: column; min-width: 0;
+  background: var(--card); border-radius: 8px; overflow: hidden;
+}
+.foto {
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 4 / 3; background: #ffffff; text-decoration: none;
+}
+.foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.foto.vacia::after { content: "sin render todavía"; color: #9a9993; font-size: .875rem; }
+.texto { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+article h4 { margin: 0; font-size: 1.125rem; }
+article p { margin: 0; font-size: .9375rem; flex: 1; }
+.estado {
+  display: inline-block; font-size: .75rem; padding: 1px 8px; border-radius: 99px;
+  background: var(--bg); color: var(--muted); margin-left: 6px; vertical-align: 2px; font-weight: 400;
+}
+.enlaces { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .875rem; margin-top: 6px; }
+.todas { margin-top: 20px; }
+footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>popusintesintesis</h1>
+  <p>Tesis de Aarón Montoya-Moraga en el Doctorado de Artes y Humanidades del Instituto de Estudios Avanzados de la Universidad de Santiago de Chile. Reúne dos líneas de hardware de código abierto de <a href="https://piruetas.xyz">piruetas</a>: popusintes, sintetizadores eurorack, y popucompus, placas de computación y microcontroladores.</p>
+  <nav>
+    <a href="#popusintes">popusintes</a>
+    <a href="#popucompus">popucompus</a>
+    <a href="#herramientas">herramientas</a>
+    <a href="placas/">todas las placas</a>
+  </nav>
+</header>
+
+<!--
+  Cada placa enlaza a su página en placas/<proyecto>/, que genera kicad-visor
+  con el nombre del .kicad_pro. Al publicar una revisión nueva, actualizar
+  aquí el nombre (por ejemplo atenu-v-0-rev-b → atenu-v-0-rev-c) y agregar la
+  revisión anterior a "exclude" en kicad-visor-config.py.
+-->
+
+<!-- https://piruetas.xyz/popusintes/ redirige a #popusintes: no cambiar este id. -->
+<h2 class="linea" id="popusintes">popusintes</h2>
+<p>Línea de sintetizadores eurorack: placas en KiCad, paneles y cajas en OpenSCAD.</p>
+
+<h3 id="modulos">módulos</h3>
+<div class="grid">
+
+  <article>
+    <a class="foto" href="placas/atenu-v-0-rev-b/"><img src="placas/atenu-v-0-rev-b/3d/iso-frente.png" alt="Render 3D de la placa de atenu" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>atenu</h4>
+      <p>Atenuador pasivo doble: dos canales, cada uno con entrada, potenciómetro y salida. No necesita alimentación. 5 HP.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/atenu/">documentación</a>
+        <a href="placas/atenu-v-0-rev-b/">placa</a>
+        <a href="https://github.com/piruetasxyz/atenu">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="placas/suma-v-0-rev-b/"><img src="placas/suma-v-0-rev-b/3d/iso-frente.png" alt="Render 3D de la placa de suma" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>suma</h4>
+      <p>Mezclador: suma tres entradas, cada una con su potenciómetro, en una salida, con un amplificador operacional TL072.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/suma/">documentación</a>
+        <a href="placas/suma-v-0-rev-b/">placa</a>
+        <a href="https://github.com/piruetasxyz/suma">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="placas/ataconso-v-0-rev-c/"><img src="placas/ataconso-v-0-rev-c/3d/iso-frente.png" alt="Render 3D de la placa de ataconso" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>ataconso <span class="estado">en desarrollo</span></h4>
+      <p>Revisión rev-c en desarrollo; la rev-b se fabricó en 2026 y funcionó.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/ataconso/">documentación</a>
+        <a href="placas/ataconso-v-0-rev-c/">placa</a>
+        <a href="https://github.com/piruetasxyz/ataconso">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="placas/parla-v-0-rev-c/"><img src="placas/parla-v-0-rev-c/3d/iso-frente.png" alt="Render 3D de la placa de parla" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>parla</h4>
+      <p>Revisión v-0-rev-c, en popusintes-esquematicos-placas.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/parla/">documentación</a>
+        <a href="placas/parla-v-0-rev-c/">placa</a>
+        <a href="https://github.com/piruetasxyz/popusintes-esquematicos-placas/tree/main/parla">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="placas/relo-v-0-rev-a/"><img src="placas/relo-v-0-rev-a/3d/iso-frente.png" alt="Render 3D de la placa de relo" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>relo <span class="estado">en desarrollo</span></h4>
+      <p>Módulo de señal de reloj.</p>
+      <div class="enlaces">
+        <a href="https://github.com/piruetasxyz/popusintes-esquematicos-placas/blob/main/docs/relo.md">documentación</a>
+        <a href="placas/relo-v-0-rev-a/">placa</a>
+        <a href="https://github.com/piruetasxyz/popusintes-esquematicos-placas/tree/main/relo">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="placas/diente-v-0-rev-a/"><img src="placas/diente-v-0-rev-a/3d/iso-frente.png" alt="Render 3D de la placa de diente" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>diente <span class="estado">en desarrollo</span></h4>
+      <p>Revisión v-0-rev-a, en progreso.</p>
+      <div class="enlaces">
+        <a href="https://github.com/piruetasxyz/popusintes-esquematicos-placas/blob/main/docs/diente.md">documentación</a>
+        <a href="placas/diente-v-0-rev-a/">placa</a>
+        <a href="https://github.com/piruetasxyz/popusintes-esquematicos-placas/tree/main/diente">código</a>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<h3 id="alimentacion">alimentación y caja</h3>
+<div class="grid">
+
+  <article>
+    <a class="foto" href="placas/chufe-v-0-rev-b/"><img src="placas/chufe-v-0-rev-b/3d/iso-frente.png" alt="Render 3D de la placa de chufe" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>chufe</h4>
+      <p>Fuente de alimentación: entrada de 12 V DC, salidas ±12V y +5V, con un LED por cada riel.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/chufe/">documentación</a>
+        <a href="placas/chufe-v-0-rev-b/">placa</a>
+        <a href="https://github.com/piruetasxyz/chufe">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="placas/chufebu-v-0-rev-b/"><img src="placas/chufebu-v-0-rev-b/3d/iso-frente.png" alt="Render 3D de la placa de chufebu" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>chufebu</h4>
+      <p>Bus de alimentación: cinco headers de 16 pines, en una placa de 100 × 40 mm con cuatro agujeros de montaje M3.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/chufebu/">documentación</a>
+        <a href="placas/chufebu-v-0-rev-b/">placa</a>
+        <a href="https://github.com/piruetasxyz/chufebu">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="https://piruetas.xyz/bote/"><img src="https://piruetas.xyz/bote/assets/prevista-bote-v-1-rev-a.jpg" alt="Render 3D de bote v1.0 rev-a" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>bote</h4>
+      <p>Caja eurorack imprimible en 3D, de 40 HP, hecha en OpenSCAD.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/bote/">documentación</a>
+        <a href="https://github.com/piruetasxyz/bote/blob/main/hardware/bote-v-1-rev-a-fab/bote-v-1-rev-a.stl">stl v1.0 rev-a</a>
+        <a href="https://github.com/piruetasxyz/bote">código</a>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<!-- https://piruetas.xyz/popucompus/ redirige a #popucompus: no cambiar este id. -->
+<h2 class="linea" id="popucompus">popucompus</h2>
+<p>Línea de placas de computación y microcontroladores.</p>
+
+<h3 id="placas">placas</h3>
+<div class="grid">
+
+  <article>
+    <a class="foto" href="placas/frambu-v-0-rev-a/"><img src="placas/frambu-v-0-rev-a/3d/iso-frente.png" alt="Render 3D de la placa de frambu" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>frambu <span class="estado">en desarrollo</span></h4>
+      <p>Placa de desarrollo con el microcontrolador RP2040: 16 MB de flash, USB-C, botón BOOTSEL, conector SWD y pines compatibles con la Raspberry Pi Pico.</p>
+      <div class="enlaces">
+        <a href="https://piruetasxyz.github.io/frambu/">documentación</a>
+        <a href="placas/frambu-v-0-rev-a/">placa</a>
+        <a href="https://github.com/piruetasxyz/frambu">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <a class="foto" href="placas/plexo-v-0-rev-a/"><img src="placas/plexo-v-0-rev-a/3d/iso-frente.png" alt="Render 3D de la placa de plexo" loading="lazy" onerror="this.parentElement.classList.add('vacia');this.remove()"></a>
+    <div class="texto">
+      <h4>plexo</h4>
+      <p>Multiplexor de 6 potenciómetros para Raspberry Pi Pico, con un 74HC4051: seis perillas en una sola entrada analógica.</p>
+      <div class="enlaces">
+        <a href="placas/plexo-v-0-rev-a/">placa</a>
+        <a href="https://github.com/piruetasxyz/plexo">código</a>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<p class="todas"><a href="placas/">Ver todas las placas →</a> esquemáticos, capas, renders 3D y videos, generados con kicad-visor.</p>
+
+<h2 class="linea" id="herramientas">herramientas</h2>
+<p>Lo que hicimos para diseñar y documentar popusintes y popucompus. kicad-visor y kicad-retrata sirven para cualquier proyecto en KiCad.</p>
+<div class="grid">
+
+  <article>
+    <div class="texto">
+      <h4>kicad-visor</h4>
+      <p>Documentación a partir de proyectos KiCad: esquemáticos, capas de la placa, renders 3D y videos turntable que se repiten sin cortes. Genera las páginas de placas de este sitio.</p>
+      <div class="enlaces">
+        <a href="https://piruetas.xyz/kicad-visor-demo/">demo</a>
+        <a href="https://github.com/piruetasxyz/kicad-visor">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <div class="texto">
+      <h4>kicad-retrata</h4>
+      <p>Acción de GitHub que captura el esquemático y la placa de cada proyecto y regenera su tabla de Bill of materials en Markdown.</p>
+      <div class="enlaces">
+        <a href="https://github.com/piruetasxyz/kicad-retrata">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <div class="texto">
+      <h4>popusintes-cajas-paneles</h4>
+      <p>Cajas y paneles paramétricos en OpenSCAD, compartidos por los módulos y por bote.</p>
+      <div class="enlaces">
+        <a href="https://github.com/piruetasxyz/popusintes-cajas-paneles">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <div class="texto">
+      <h4>popusintes-spice</h4>
+      <p>Modelos SPICE compartidos por los módulos, escritos a partir de las hojas de datos, para simularlos en KiCad: TL072, 1N5817 y los conectores eurorack.</p>
+      <div class="enlaces">
+        <a href="https://github.com/piruetasxyz/popusintes-spice">código</a>
+      </div>
+    </div>
+  </article>
+
+  <article>
+    <div class="texto">
+      <h4>popusintes-rack</h4>
+      <p>Versiones virtuales de popusintes para VCV Rack.</p>
+      <div class="enlaces">
+        <a href="https://github.com/piruetasxyz/popusintes-rack">código</a>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<footer>
+  <a href="https://piruetas.xyz">piruetas</a> ·
+  <a href="https://github.com/piruetasxyz">github</a> ·
+  <a href="https://instagram.com/piruetas.xyz">instagram</a> ·
+  <a href="https://github.com/piruetasxyz/popusintesintesis">código de este sitio</a>
+</footer>
+
+</main>
+</body>
+</html>
