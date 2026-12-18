@@ -2,15 +2,28 @@
 
 ## About
 
-popusintesintesis is the PhD thesis project of Aarón Montoya-Moraga. This repository is its website, <https://piruetas.xyz/popusintesintesis/>, which brings together two open source hardware lines by [piruetas](https://piruetas.xyz): popusintes (Eurorack synthesizers) and popucompus (computer and microcontroller boards). It has a page per board (schematic, board layers, 3D renders and turntable videos) generated with [kicad-visor](https://github.com/piruetasxyz/kicad-visor).
+popusintesintesis is the PhD thesis project of Aarón Montoya-Moraga. This repository is its website, <https://piruetas.xyz/popusintesintesis/>, which brings together six open source lines by [piruetas](https://piruetas.xyz): popusintes (Eurorack synthesizers), popucompus (computer and microcontroller boards), popubiblios (code libraries for microcontrollers), popufichas (boards for learning electronics), popuparlas (speaker amplifiers) and popudocus (the tools that document the rest). It has a page per board (schematic, board layers, 3D renders and turntable videos) generated with [kicad-visor](https://github.com/piruetasxyz/kicad-visor).
 
 ## Acerca de
 
 Sitio de popusintesintesis, tesis de Aarón Montoya-Moraga en el Doctorado de Artes y Humanidades del Instituto de Estudios Avanzados de la Universidad de Santiago de Chile: <https://piruetas.xyz/popusintesintesis/>.
 
-Reúne popusintes y popucompus. Los sitios anteriores, <https://piruetas.xyz/popusintes/> y <https://piruetas.xyz/popucompus/>, redirigen a este.
+Reúne seis líneas:
 
-- `index.html`: la portada, con las dos líneas y las herramientas. Se escribe a mano.
+| línea | qué es |
+| --- | --- |
+| popusintes | sintetizadores eurorack |
+| popucompus | placas de computación y microcontroladores |
+| popubiblios | bibliotecas de código para microcontroladores |
+| popufichas | placas para aprender electrónica |
+| popuparlas | amplificadores para parlantes |
+| popudocus | herramientas para documentar lo anterior |
+
+Este es el único sitio que se edita. Cada línea tiene además su propio repositorio, que solo redirige a su sección: por ejemplo, <https://piruetas.xyz/popufichas/> lleva a <https://piruetas.xyz/popusintesintesis/#popufichas>.
+
+- `index.html`: la portada, con todas las líneas. Se escribe a mano.
+- `estilo.css`: el estilo de la portada y de las páginas de placas.
+- `armar.py`: junta la portada, el estilo y las páginas de placas.
 - `placas/`: los repositorios de cada placa, como submódulos de git.
 - `kicad-visor-config.py`: qué placas se publican.
 - `.github/workflows/publicar.yml`: arma y publica el sitio.
@@ -21,7 +34,7 @@ En cada push a `main`, cada lunes, o a mano desde la pestaña Actions, el workfl
 
 1. lleva cada submódulo de `placas/` al último commit de su rama principal,
 2. exporta con kicad-visor todas las placas a `placas/` del sitio,
-3. agrega `index.html` y publica todo en GitHub Pages.
+3. corre `armar.py` y publica todo en GitHub Pages.
 
 Para activarlo, una vez: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 
@@ -48,7 +61,7 @@ Solo se publica la revisión más reciente de cada placa. Al publicar una nueva:
 git clone --recurse-submodules https://github.com/piruetasxyz/popusintesintesis.git
 cd popusintesintesis
 kicad-visor export . --output _site/placas
-cp index.html _site/
+python3 armar.py
 open _site/index.html
 ```
 

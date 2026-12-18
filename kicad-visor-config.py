@@ -1,5 +1,6 @@
 # Configuración de kicad-visor (https://github.com/piruetasxyz/kicad-visor)
-# para las placas de popusintes y popucompus, que están como submódulos en placas/.
+# para las placas de popusintes, popucompus, popufichas y popuparlas, que están
+# como submódulos en placas/.
 #
 # kicad-visor busca todos los .kicad_pro bajo la raíz. Acá se excluyen los
 # que no van en el sitio. Los patrones son relativos a la raíz, con "./"
@@ -42,4 +43,14 @@ exclude = [
     "**/ataconso-v-0-rev-b/**",
     "**/chufe-v-0-rev-a/**",
     "**/chufebu-v-0-rev-a/**",
+    # parla: por ahora solo parla-linea tiene una placa trazada. Sacar cada
+    # línea cuando ese módulo tenga la suya.
+    "./placas/parla/versiones-antiguas/**",
+    "./placas/parla/parla-linea-extensor/**",
+    "./placas/parla/parla-eurorack/**",
+    "./placas/parla/parla-eurorack-extensor/**",
+    "./placas/parla/parla-guitarra/**",
+    "./placas/parla/parla-estereo/**",
+    # resistera publica sus dos revisiones a propósito: son dos series
+    # distintas, rev-a es E12 (4 bandas) y rev-b es E24 (5 bandas).
 ]

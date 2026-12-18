@@ -25,3 +25,12 @@
 [submodule "placas/plexo"]
 	path = placas/plexo
 	url = https://github.com/piruetasxyz/plexo.git
+[submodule "placas/cuatrera"]
+	path = placas/cuatrera
+	url = https://github.com/piruetasxyz/cuatrera.git
+[submodule "placas/resistera"]
+	path = placas/resistera
+	url = https://github.com/piruetasxyz/resistera.git
+[submodule "placas/parla"]
+	path = placas/parla
+	url = https://github.com/piruetasxyz/parla.git

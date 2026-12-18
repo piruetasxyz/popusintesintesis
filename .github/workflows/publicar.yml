@@ -1,5 +1,5 @@
-# Publica el sitio de popusintesintesis en GitHub Pages: la portada (index.html) y,
-# en placas/, las páginas de cada placa hechas con kicad-visor (esquemático,
+# Publica el sitio de popusintesintesis en GitHub Pages: la portada (index.html) con
+# las líneas de la tesis y, en placas/, las páginas de cada placa hechas con kicad-visor (esquemático,
 # capas, renders 3D y videos turntable).
 #
 # Una vez por repositorio: Settings > Pages > Build and deployment > Source:
@@ -104,15 +104,10 @@ jobs:
           path: ~/.cache/kicad-visor
           key: kicad-visor-talagante-${{ hashFiles('placas/**/*.kicad_pcb', 'kicad-visor-config.py', '.github/workflows/*.yml') }}-${{ github.run_id }}
 
-      # kicad-visor pone en cada placa "← proyectos" hacia placas/index.html
-      # (su lista de placas). Acá ese enlace vuelve a la portada del sitio.
-      - name: Enlazar placas a la portada
-        run: |
-          sed -i 's|<a class="back" href="../index.html">← proyectos</a>|<a class="back" href="../../">← popusintesintesis</a>|' _site/placas/*/index.html
-          ! grep -l 'href="../index.html">← proyectos' _site/placas/*/index.html
-
-      - name: Agregar portada
-        run: cp index.html _site/
+      # Copia la portada y el estilo, y hace que las páginas de placas/ usen
+      # ese estilo y enlacen a la portada.
+      - name: Armar el sitio
+        run: python3 armar.py _site
 
       - uses: actions/upload-pages-artifact@v5
         with:

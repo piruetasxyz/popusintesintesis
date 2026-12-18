@@ -1,0 +1,106 @@
+/* Estilo de popusintesintesis: lo usan la portada (index.html) y las páginas
+   de placas/ que genera kicad-visor. A esas páginas lo agrega armar.py,
+   después del estilo propio de kicad-visor. */
+
+@font-face {
+  font-family: "Necto Mono";
+  src: url("https://piruetas.xyz/tipo/fonts/NectoMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* El rosado es el mismo fondo de los videos de las placas: "backgrounds" en
+   kicad-visor-config.py. No cambia en modo oscuro. */
+:root {
+  --bg: #ffffff; --fg: #1d1d1b; --muted: #6b6b66; --line: #1d1d1b;
+  --link: var(--fg); --card: var(--bg); --rosado: #ff9ecf; --tinta: #1d1d1b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --fg: #ecebe6; --muted: #a3a29c; --line: #55544f;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.6 "Necto Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+main { max-width: 1200px; margin: 0 auto; padding: 48px 16px 64px; }
+
+/* Necto Mono tiene un solo peso: la jerarquía va por tamaño. */
+h1, h2, h3, h4 { font-weight: 400; overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.5rem, 5vw, 3rem); line-height: 1.1; margin: 16px 0 32px; }
+h2 {
+  font-size: 1.25rem; letter-spacing: 0; text-transform: none; color: var(--fg);
+  border-top: 1px solid var(--line); padding-top: 16px; margin: 56px 0 16px;
+}
+
+a { color: var(--fg); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { background: var(--rosado); color: var(--tinta); }
+a:focus-visible { outline: 3px solid var(--rosado); outline-offset: 2px; }
+.back { color: var(--fg); }
+
+/* tarjetas: article en la portada, figure en las páginas de placas */
+.grid {
+  display: grid; gap: 16px; align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+}
+article, figure {
+  display: flex; flex-direction: column; min-width: 0; margin: 0;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 0; overflow: hidden;
+}
+.foto, .media {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 4 / 3; border-bottom: 1px solid var(--line);
+}
+.foto, .foto:hover { background: var(--rosado); color: var(--tinta); text-decoration: none; }
+/* fuera del flujo, para que una imagen cuadrada no estire el marco */
+.foto img, .media img, .media video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+}
+/* esquemáticos y capas van sobre blanco; los renders 3D, sobre rosado */
+.media { background: #ffffff; }
+.media:has(img[src*="3d/"]), .media:has(video) { background: var(--rosado); }
+figcaption { padding: 10px 14px; font-size: .8125rem; }
+
+footer {
+  margin-top: 96px; padding-top: 16px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: .8125rem;
+}
+
+/* solo en la portada */
+.titulo { font-size: clamp(1.5rem, 8.6vw, 6.9rem); line-height: 1; margin: 0 0 32px; }
+.intro { max-width: 68ch; margin: 0; }
+
+.indice { list-style: none; margin: 56px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+.indice a {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 4px 24px; align-items: baseline;
+  padding: 14px 0; border-top: 1px solid var(--line); text-decoration: none;
+}
+.indice strong { font-weight: 400; font-size: clamp(1.5rem, 4.2vw, 2.75rem); line-height: 1.15; }
+@media (max-width: 640px) { .indice a { grid-template-columns: minmax(0, 1fr); } }
+
+.linea {
+  font-size: clamp(1.75rem, 6vw, 4rem); line-height: 1.1;
+  margin: 112px 0 12px; scroll-margin-top: 16px;
+}
+.linea + p { margin: 0 0 24px; max-width: 68ch; }
+h3 { font-size: 1.125rem; margin: 40px 0 12px; }
+
+.foto.llena img { object-fit: cover; }
+.foto.vacia::after { content: "placa en diseño"; font-size: .8125rem; }
+.codigo {
+  justify-content: flex-start; align-items: center; margin: 0; padding: 14px;
+  aspect-ratio: 4 / 3; border-bottom: 1px solid var(--line); overflow-x: auto;
+  display: flex; background: var(--rosado); color: var(--tinta);
+  font: .8125rem/1.7 "Necto Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+.texto { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+article h4 { margin: 0; font-size: 1.25rem; line-height: 1.3; }
+article p { margin: 0; font-size: .875rem; flex: 1; }
+.estado { font-size: .75rem; color: var(--muted); white-space: nowrap; margin-left: 6px; }
+.enlaces { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8125rem; margin-top: 4px; }
+.nota { margin: 20px 0 0; max-width: 68ch; }
