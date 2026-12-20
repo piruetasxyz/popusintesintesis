@@ -104,3 +104,5 @@ article p { margin: 0; font-size: .875rem; flex: 1; }
 .estado { font-size: .75rem; color: var(--muted); white-space: nowrap; margin-left: 6px; }
 .enlaces { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8125rem; margin-top: 4px; }
 .nota { margin: 20px 0 0; max-width: 68ch; }
+.bibliografia { max-width: 68ch; padding-left: 1.5em; }
+.bibliografia li { margin: 0 0 12px; overflow-wrap: anywhere; }
